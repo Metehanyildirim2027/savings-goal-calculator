@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savings Goal & Target Date Calculator</title>
+  <style>
+    :root {
+      --bg: #11110d;
+      --card: #1b1a12;
+      --card-2: #242216;
+      --text: #fffbeb;
+      --muted: #b8b08c;
+      --yellow: #facc15;
+      --yellow-bright: #fde047;
+      --yellow-dark: #181608;
+      --border: rgba(250, 204, 21, 0.24);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(250, 204, 21, 0.16), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      padding: 18px 14px 36px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--yellow-bright);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 23px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--yellow-bright);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 11.5px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18);
+    }
+
+    .btn-calc {
+      width: 100%;
+      margin-top: 6px;
+      background: linear-gradient(135deg, var(--yellow-bright), var(--yellow));
+      color: var(--yellow-dark);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(250, 204, 21, 0.25);
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn-calc:active {
+      transform: scale(0.985);
+      filter: brightness(0.96);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 18px;
+      background: var(--card-2);
+      border: 1.5px solid var(--yellow);
+      border-radius: 18px;
+      padding: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .months-big {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--yellow-bright);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .target-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(250, 204, 21, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--yellow-bright));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: rgba(17, 17, 13, 0.65);
+      border: 1px solid rgba(250, 204, 21, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--yellow-bright);
+    }
+
+    .summary-line {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: transparent;
+      color: var(--yellow-bright);
+      border: 1px solid var(--yellow);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 13px;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="badge">⚡ Free Goal Tool</div>
+    <h1>Savings Goal Calculator</h1>
+    <p class="subtitle">See how many months it takes to hit your target and your estimated completion date.</p>
+
+    <form id="goalForm">
+      <div class="row">
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="$" selected>USD ($)</option>
+            <option value="€">EUR (€)</option>
+            <option value="£">GBP (£)</option>
+            <option value="₺">TRY (₺)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="goalAmount">Target Goal</label>
+          <input id="goalAmount" type="number" min="1" step="any" placeholder="e.g. 10000" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="monthlySave">Monthly Savings</label>
+          <input id="monthlySave" type="number" min="0.01" step="any" placeholder="e.g. 500" required />
+        </div>
+        <div class="field">
+          <label for="startingSave">Starting <span class="hint">(Opt.)</span></label>
+          <input id="startingSave" type="number" min="0" step="any" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="annualReturn">Annual Return % <span class="hint">(Optional, e.g. 5 for 5%/yr)</span></label>
+        <input id="annualReturn" type="number" min="0" max="100" step="any" placeholder="0" />
+      </div>
+
+      <button type="submit" class="btn-calc">Calculate Target Date</button>
+    </form>
+
+    <div id="errorBox" class="error-msg"></div>
+
+    <section id="resultBox" class="result-box" aria-live="polite">
+      <div id="monthsOut" class="months-big">0 Months</div>
+      <div id="dateOut" class="target-date">Target Date: —</div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Remaining Needed</div>
+          <div id="remainingOut" class="stat-val">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Deposited</div>
+          <div id="depositedOut" class="stat-val">—</div>
+        </div>
+      </div>
+
+      <p id="summaryOut" class="summary-line"></p>
+      <button id="copyBtn" type="button" class="btn-copy">Copy Result</button>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("goalForm");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let latestCopyText = "";
+
+    function fmtMoney(sym, num) {
+      const val = Number(num) || 0;
+      return `${sym}${val.toLocaleString("en-US", {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function addMonths(date, months) {
+      const d = new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
+      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorBox.classList.remove("show");
+
+      const sym = document.getElementById("currency").value;
+      const goal = parseFloat(document.getElementById("goalAmount").value);
+      const monthly = parseFloat(document.getElementById("monthlySave").value);
+      const start = parseFloat(document.getElementById("startingSave").value) || 0;
+      const annualRate = parseFloat(document.getElementById("annualReturn").value) || 0;
+
+      if (isNaN(goal) || goal <= 0 || isNaN(monthly) || monthly < 0) {
+        errorBox.textContent = "Please enter a valid target goal and monthly savings amount.";
+        errorBox.classList.add("show");
+        resultBox.classList.remove("show");
+        return;
+      }
+
+      if (start >= goal) {
+        document.getElementById("monthsOut").textContent = "0 Months";
+        document.getElementById("dateOut").textContent = "Target Date: Already Reached!";
+        document.getElementById("progressBar").style.width = "100%";
+        document.getElementById("remainingOut").textContent = fmtMoney(sym, 0);
+        document.getElementById("depositedOut").textContent = fmtMoney(sym, 0);
+        document.getElementById("summaryOut").textContent =
+          `Your starting balance (${fmtMoney(sym, start)}) already meets or exceeds your ${fmtMoney(sym, goal)} goal.`;
+
+        latestCopyText = `Savings Goal (${fmtMoney(sym, goal)}): Already reached with ${fmtMoney(sym, start)}!`;
+        resultBox.classList.add("show");
+        return;
+      }
+
+      const monthlyRate = annualRate > 0 ? (annualRate / 100) / 12 : 0;
+      let balance = start;
+      let months = 0;
+      const maxMonths = 1200; // 100-year safety cap
+
+      while (balance < goal && months < maxMonths) {
+        balance = balance * (1 + monthlyRate) + monthly;
+        months++;
+      }
+
+      if (months >= maxMonths && balance < goal) {
+        errorBox.textContent = "With these inputs, the goal takes over 100 years. Try increasing monthly savings.";
+        errorBox.classList.add("show");
+        resultBox.classList.remove("show");
+        return;
+      }
+
+      const remaining = Math.max(0, goal - start);
+      const totalDeposited = monthly * months;
+      const targetDateStr = addMonths(new Date(), months);
+      const yearsPart = Math.floor(months / 12);
+      const remMonthsPart = months % 12;
+      const durationNote = yearsPart > 0
+        ? `${yearsPart}y ${remMonthsPart}m`
+        : `${months} ${months === 1 ? "month" : "months"}`;
+      const startPct = Math.min(100, Math.max(4, Math.round((start / goal) * 100)));
+
+      document.getElementById("monthsOut").textContent =
+        `${months} ${months === 1 ? "Month" : "Months"}`;
+      document.getElementById("dateOut").textContent =
+        `Estimated Date: ${targetDateStr} (${durationNote})`;
+      document.getElementById("progressBar").style.width = `${startPct}%`;
+      document.getElementById("remainingOut").textContent = fmtMoney(sym, remaining);
+      document.getElementById("depositedOut").textContent = fmtMoney(sym, totalDeposited);
+      document.getElementById("summaryOut").textContent =
+        `Saving ${fmtMoney(sym, monthly)}/mo gets you to ${fmtMoney(sym, goal)} in ${months} months (${targetDateStr}).`;
+
+      latestCopyText =
+        `🎯 Savings Goal: ${fmtMoney(sym, goal)} | Saving ${fmtMoney(sym, monthly)}/mo → Done in ${months} months (${targetDateStr})!`;
+
+      resultBox.classList.add("show");
+    });
+
+    copyBtn.addEventListener("click", async function () {
+      if (!latestCopyText) return;
+      try {
+        await navigator.clipboard.writeText(latestCopyText);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Result"; }, 1600);
+      } catch {
+        copyBtn.textContent = "Copy Result";
+      }
+    });
+  </script>
+</body>
+  </html>
